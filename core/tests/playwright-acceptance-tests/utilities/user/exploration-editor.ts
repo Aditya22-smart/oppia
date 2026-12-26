@@ -1991,6 +1991,13 @@ export class ExplorationEditor extends BaseUser {
    * Helper function to reliably expand the mobile navbar and open its dropdown menu.
    */
   async openMobileNavbarDropdown(): Promise<void> {
+    if (
+      await this.page.locator(explorationStateGraphModalSelector).isVisible()
+    ) {
+      await this.closeExplorationStateGraphModal();
+    }
+    await expect(this.page.locator('ngb-modal-window')).toHaveCount(0);
+    await expect(this.page.locator('.modal-backdrop')).toHaveCount(0);
     const element = await this.page.$(mobileNavbarDropdown);
     if (!element) {
       await this.clickOnElementWithSelector(mobileOptionsButtonSelector);

@@ -406,10 +406,17 @@ export class BaseUser {
   async signUpNewUser(username: string, email: string): Promise<void> {
     await this.signInWithEmail(email);
     await this.typeInInputField(usernameSelector, username);
+    await this.page.keyboard.press('Tab');
     await this.clickOnElementWithSelector(
       '.e2e-test-email-preferences-radio-no'
     );
     await this.clickOnElementWithSelector(termsCheckboxSelector);
+    await this.page.waitForFunction(
+      (selector: string) =>
+        (document.querySelector(selector) as HTMLInputElement | null)?.checked,
+      {},
+      termsCheckboxSelector
+    );
 
     await this.page.waitForSelector(
       'button.e2e-test-register-user:not([disabled])'
