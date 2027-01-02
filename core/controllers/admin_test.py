@@ -3691,56 +3691,6 @@ class GenerateStudyGuideModelsHandlerTest(test_utils.GenericTestBase):
             )
 
 
-class DeleteStudyGuideModelsHandlerTest(test_utils.GenericTestBase):
-    """Tests for DeleteStudyGuideModelsHandler."""
-
-    def setUp(self) -> None:
-        super().setUp()
-        self.admin_id = self.get_user_id_from_email(self.SUPER_ADMIN_EMAIL)
-
-    def test_delete_without_live_guides(self) -> None:
-        self.login(self.SUPER_ADMIN_EMAIL, is_super_admin=True)
-        self.delete_json(feconf.DELETE_STUDY_GUIDE_MODELS_URL, {})
-
-    def test_delete_study_guide_models(self) -> None:
-        topic_id_1 = topic_fetchers.get_new_topic_id()
-        subtopic_1 = topic_domain.Subtopic.create_default_subtopic(
-            1, 'Subtopic Title 1', 'url-frag-one'
-        )
-        subtopic_1.skill_ids = ['skill_id_1']
-        subtopic_1.url_fragment = 'sub-one-frag'
-        self.save_new_subtopic(
-            1,
-            self.admin_id,
-            topic_id_1,
-        )
-        self.save_new_study_guide(1, self.admin_id, topic_id_1)
-        self.save_new_topic(
-            topic_id_1,
-            self.admin_id,
-            name='Topic 1',
-            abbreviated_name='T1',
-            url_fragment='url-frag-one',
-            description='Description',
-            canonical_story_ids=[],
-            additional_story_ids=[],
-            uncategorized_skill_ids=[],
-            subtopics=[subtopic_1],
-            next_subtopic_id=2,
-        )
-
-        self.login(self.SUPER_ADMIN_EMAIL, is_super_admin=True)
-
-        self.delete_json(
-            feconf.DELETE_STUDY_GUIDE_MODELS_URL,
-            {},
-            expected_status_int=400,
-        )
-        self.assertTrue(
-            study_guide_services.does_study_guide_model_exist(topic_id_1, 1)
-        )
-
-
 class VerifyStudyGuideModelsHandlerTest(test_utils.GenericTestBase):
     """Tests for VerifyStudyGuideModelsHandler."""
 

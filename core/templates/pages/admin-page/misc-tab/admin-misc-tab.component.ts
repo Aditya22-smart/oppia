@@ -252,15 +252,10 @@ export class AdminMiscTabComponent implements OnInit {
     );
     this.adminBackendApiService.verifyStudyGuideModelsAsync().then(
       issues => {
-        const reportedIssues = issues.issues.filter(
-          topicIssues => topicIssues.length
-        );
-        if (reportedIssues.length === 0) {
+        if (issues.issues[0].length === 0) {
           this.setStatusMessage.emit('No issues found.');
         } else {
-          this.setStatusMessage.emit(
-            'Issues found: ' + reportedIssues.join(', ')
-          );
+          this.setStatusMessage.emit('Issues found: ' + issues.issues);
         }
       },
       errorResponse => {

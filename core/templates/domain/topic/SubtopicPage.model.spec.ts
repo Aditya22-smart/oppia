@@ -63,7 +63,7 @@ describe('Subtopic page Model', () => {
     expect(subtopicPage.getLanguageCode()).toEqual('en');
   });
 
-  it('should be able to update the id and page contents', () => {
+  it('should update the id and copy replacement page contents', () => {
     let subtopicPage = SubtopicPage.createDefault('topic_id', 2);
     let pageContents = SubtopicPageContents.createDefault();
     pageContents.setHtml('<p>Updated content</p>');
@@ -73,6 +73,11 @@ describe('Subtopic page Model', () => {
 
     expect(subtopicPage.getId()).toEqual('new_id');
     expect(subtopicPage.getPageContents()).toEqual(pageContents);
+    expect(subtopicPage.getPageContents()).not.toBe(pageContents);
+    pageContents.setHtml('<p>Changed outside the page</p>');
+    expect(subtopicPage.getPageContents().getHtml()).toEqual(
+      '<p>Updated content</p>'
+    );
   });
 
   it('should be able to copy from another subtopic page', () => {

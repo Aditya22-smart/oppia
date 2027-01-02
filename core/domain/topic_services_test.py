@@ -2451,6 +2451,7 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
             self.user_id_admin, self.TOPIC_ID, 1, force_deletion=True
         )
         page = subtopic_page_services.get_subtopic_page_by_id(self.TOPIC_ID, 1)
+        page.language_code = 'es'
         legacy_html = '<p>Existing lesson</p>'
         page.update_page_contents_html(
             state_domain.SubtitledHtml('content', legacy_html)
@@ -2475,6 +2476,7 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
             topic_fetchers.get_topic_by_id(self.TOPIC_ID), 1
         )
         assert legacy_guide is not None
+        self.assertEqual(legacy_guide.language_code, 'es')
         old_sections = [section.to_dict() for section in legacy_guide.sections]
         new_sections = [
             {
@@ -2512,6 +2514,7 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
             new_sections,
         )
         self.assertEqual(saved_guide.version, 1)
+        self.assertEqual(saved_guide.language_code, 'es')
 
     def test_edit_without_guide_or_legacy_page_is_rejected(self) -> None:
         study_guide_services.delete_study_guide(

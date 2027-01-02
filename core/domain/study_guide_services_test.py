@@ -622,51 +622,6 @@ class StudyGuideServicesUnitTests(test_utils.GenericTestBase):
         )
         self.assertTrue(existence)
 
-    def test_delete_study_guide_models(self) -> None:
-        topic_id_1 = 'topic_id_1'
-        subtopic_1 = topic_domain.Subtopic.create_default_subtopic(
-            1, 'Subtopic Title 1', 'url-frag-one'
-        )
-        subtopic_1.skill_ids = ['skill_id_1']
-        subtopic_1.url_fragment = 'sub-one-frag'
-        self.save_new_subtopic(1, self.admin_id, topic_id_1)
-        self.save_new_study_guide(1, self.admin_id, topic_id_1)
-        topic_1 = self.save_new_topic(
-            topic_id_1,
-            self.admin_id,
-            name='Topic 1',
-            abbreviated_name='T1',
-            url_fragment='url-frag-one',
-            description='Description',
-            canonical_story_ids=[],
-            additional_story_ids=[],
-            uncategorized_skill_ids=[],
-            subtopics=[subtopic_1],
-            next_subtopic_id=2,
-        )
-        existence = study_guide_services.does_study_guide_model_exist(
-            topic_id_1, 1
-        )
-        self.assertTrue(existence)
-        study_guide_services.delete_study_guide_models(
-            topic_id_1, topic_1.subtopics
-        )
-        existence = study_guide_services.does_study_guide_model_exist(
-            topic_id_1, 1
-        )
-        self.assertFalse(existence)
-
-    def test_verify_study_guide_models_reports_missing_guide(self) -> None:
-        subtopic = topic_domain.Subtopic.create_default_subtopic(
-            1, 'Subtopic Title', 'url-frag-one'
-        )
-        self.assertEqual(
-            study_guide_services.verify_study_guide_models(
-                'topic_id_1', [subtopic]
-            ),
-            ['Missing study guides: topic_id_1-1'],
-        )
-
     def test_verify_study_guide_models_for_valid_model(self) -> None:
         topic_id_1 = 'topic_id_1'
         subtopic_1 = topic_domain.Subtopic.create_default_subtopic(

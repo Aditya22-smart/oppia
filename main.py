@@ -409,10 +409,6 @@ URLS = [
         admin.GenerateStudyGuideModelsHandler,
     ),
     get_redirect_route(
-        r'%s' % feconf.DELETE_STUDY_GUIDE_MODELS_URL,
-        admin.DeleteStudyGuideModelsHandler,
-    ),
-    get_redirect_route(
         r'%s' % feconf.VERIFY_STUDY_GUIDE_MODELS_URL,
         admin.VerifyStudyGuideModelsHandler,
     ),

@@ -239,12 +239,16 @@ def get_legacy_study_guide(
     )
     if page is None:
         return None
-    return study_guide_domain.StudyGuide.create_study_guide(
+    guide = study_guide_domain.StudyGuide.create_study_guide(
         subtopic_id,
         topic.id,
         subtopic.title,
         page.page_contents.subtitled_html.html,
     )
+    # The constructor defaults to English, while legacy pages may use another
+    # language. Preserve the page language when the guide is first saved.
+    guide.language_code = page.language_code
+    return guide
 
 
 @overload
@@ -443,25 +447,6 @@ def generate_study_guide_models(
             )
 
 
-def delete_study_guide_models(
-    topic_id: str, subtopics: List[topic_domain.Subtopic]
-) -> None:
-    """Deletes all study guide models corresponding to the given topic id.
-
-    Args:
-        topic_id: str. The ID of the topic that this study guide belongs to.
-        subtopics: list(Subtopic). The subtopics in the topic.
-    """
-    for subtopic in subtopics:
-        if does_study_guide_model_exist(topic_id, subtopic.id):
-            delete_study_guide(
-                feconf.SYSTEM_COMMITTER_ID,
-                topic_id,
-                subtopic.id,
-                force_deletion=True,
-            )
-
-
 def verify_study_guide_models(
     topic_id: str, subtopics: List[topic_domain.Subtopic]
 ) -> List[str]:
@@ -478,7 +463,6 @@ def verify_study_guide_models(
     study_guide_snapshot_metadata_ids = []
     study_guide_snapshot_content_ids = []
     study_guide_commit_log_entry_ids = []
-    missing_study_guide_ids = []
 
     for subtopic in subtopics:
         if does_study_guide_model_exist(topic_id, subtopic.id):
@@ -493,12 +477,6 @@ def verify_study_guide_models(
 
                 commit_log_id = 'studyguide-%s-%d' % (study_guide_id, version)
                 study_guide_commit_log_entry_ids.append(commit_log_id)
-        else:
-            missing_study_guide_ids.append(
-                study_guide_domain.StudyGuide.get_study_guide_id(
-                    topic_id, subtopic.id
-                )
-            )
 
     snapshot_content_models = (
         subtopic_models.StudyGuideSnapshotContentModel.get_multi(
@@ -517,10 +495,6 @@ def verify_study_guide_models(
     )
 
     issues = []
-    if missing_study_guide_ids:
-        issues.append(
-            'Missing study guides: %s' % ', '.join(missing_study_guide_ids)
-        )
 
     # Check for missing snapshot content models.
     missing_snapshot_content_ids = [

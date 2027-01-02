@@ -3804,32 +3804,6 @@ class GenerateStudyGuideModelsHandler(
         self.render_json({})
 
 
-class DeleteStudyGuideModelsHandler(
-    base.BaseHandler[Dict[str, str], Dict[str, str]]
-):
-    """Handler to delete all study guide models."""
-
-    URL_PATH_ARGS_SCHEMAS: Dict[str, str] = {}
-    HANDLER_ARGS_SCHEMAS: Dict[str, Dict[str, str]] = {'DELETE': {}}
-
-    @acl_decorators.can_access_admin_page
-    def delete(self) -> None:
-        """Deletes all study guide models."""
-        # Live guides may contain content and history that cannot be recovered
-        # from legacy pages. Never force-delete them through the bulk action.
-        for topic in topic_fetchers.get_all_topics():
-            if any(
-                study_guide_services.does_study_guide_model_exist(
-                    topic.id, subtopic.id
-                )
-                for subtopic in topic.subtopics
-            ):
-                raise self.InvalidInputException(
-                    'Cannot delete study guides referenced by topics.'
-                )
-        self.render_json({})
-
-
 class VerifyStudyGuideModelsHandler(
     base.BaseHandler[Dict[str, str], Dict[str, str]]
 ):
