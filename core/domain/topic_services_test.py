@@ -2647,8 +2647,33 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
                 }
             ),
         ]
+        _, _, _, _, _, page_changes, _ = topic_services.apply_change_list(
+            self.TOPIC_ID, changelist
+        )
+        page_id = subtopic_page_domain.SubtopicPage.get_subtopic_page_id(
+            self.TOPIC_ID, 2
+        )
+        self.assertEqual(
+            [change.cmd for change in page_changes[page_id]],
+            [
+                subtopic_page_domain.CMD_CREATE_NEW,
+                subtopic_page_domain.CMD_UPDATE_SUBTOPIC_PAGE_PROPERTY,
+            ],
+        )
+        self.assertEqual(
+            page_changes[page_id][1].to_dict()['new_value'],
+            {
+                'content_id': 'content',
+                'html': '<p><strong>Heading</strong></p>\n\n<p>Content</p>',
+            },
+        )
         topic_services.update_topic_and_subtopic_pages(
             self.user_id_admin, self.TOPIC_ID, changelist, 'Added a subtopic'
+        )
+        page = subtopic_page_services.get_subtopic_page_by_id(self.TOPIC_ID, 2)
+        self.assertEqual(
+            page.page_contents.subtitled_html.html,
+            '<p><strong>Heading</strong></p>\n\n<p>Content</p>',
         )
 
         # Test whether a study guide already existing in datastore can be

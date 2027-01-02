@@ -444,6 +444,40 @@ class SubtopicPageDataHandlerTests(BaseSubtopicViewerControllerTests):
             response['page_contents']['subtitled_html']['html'], legacy_html
         )
 
+    def test_get_uses_guide_when_legacy_page_is_empty(self) -> None:
+        page = subtopic_page_domain.SubtopicPage.create_default_subtopic_page(
+            2, self.topic_id_2
+        )
+        subtopic_page_services.save_subtopic_page(
+            self.admin_id,
+            page,
+            'Create empty legacy page',
+            [
+                subtopic_page_domain.SubtopicPageChange(
+                    {
+                        'cmd': subtopic_page_domain.CMD_CREATE_NEW,
+                        'topic_id': self.topic_id_2,
+                        'subtopic_id': 2,
+                    }
+                )
+            ],
+        )
+        response = self.get_json(
+            '%s/staging/%s/%s'
+            % (feconf.SUBTOPIC_DATA_HANDLER, 'nameone', 'sub-url-frag-twoo')
+        )
+        self.assertEqual(
+            response['page_contents']['subtitled_html'],
+            {
+                'content_id': 'content',
+                'html': '<h3>hello 2</h3>How are ya? 2',
+            },
+        )
+        self.assertEqual(
+            response['page_contents']['recorded_voiceovers'],
+            page.page_contents.recorded_voiceovers.to_dict(),
+        )
+
     def test_get_renders_guide_only_headings_and_bodies_in_order(self) -> None:
         sections = [
             study_guide_domain.StudyGuideSection.create_study_guide_section(
@@ -657,9 +691,12 @@ class SubtopicPageDataHandlerTests(BaseSubtopicViewerControllerTests):
         expected_dict = {
             'topic_id': 'topic_id_2',
             'sections': expected_sections_dicts_list,
-            # The stored legacy page remains available to older clients.
+            # Empty legacy content is populated from the study guide.
             'page_contents': {
-                'subtitled_html': {'content_id': 'content', 'html': ''},
+                'subtitled_html': {
+                    'content_id': 'content',
+                    'html': '<h3>hello</h3>How are ya?',
+                },
                 'recorded_voiceovers': {'voiceovers_mapping': {'content': {}}},
                 'written_translations': {
                     'translations_mapping': {'content': {}}

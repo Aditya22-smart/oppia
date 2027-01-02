@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import collections
+import html
 import itertools
 import logging
 
@@ -715,9 +716,8 @@ def _apply_study_guide_change(
 
             # For the subtopic page. (To be deprecated once study guides
             # become standard.)
-            heading_html = (
-                '<p><strong>%s</strong></p>'
-                % section_dict['heading']['unicode_str']
+            heading_html = '<p><strong>%s</strong></p>' % html.escape(
+                section_dict['heading']['unicode_str']
             )
             concatenated_html_parts.append(heading_html)
             concatenated_html_parts.append(section_dict['content']['html'])
@@ -730,15 +730,20 @@ def _apply_study_guide_change(
         concatenated_html = '\n\n'.join(concatenated_html_parts)
         page_contents = state_domain.SubtitledHtml('content', concatenated_html)
         page_contents.validate()
-        temporary_subtopic_page: Union[
-            subtopic_page_domain.SubtopicPage, None
-        ] = subtopic_page_services.get_subtopic_page_by_id(
-            topic_id, change.subtopic_id, strict=False
-        )
+        # A newly added subtopic's page exists only in the pending changes.
+        # Reuse it, and any earlier updates in this change list, before
+        # consulting the datastore.
+        temporary_subtopic_page = modified_subtopic_pages.get(subtopic_page_id)
+        if temporary_subtopic_page is None:
+            temporary_subtopic_page = (
+                subtopic_page_services.get_subtopic_page_by_id(
+                    topic_id, change.subtopic_id, strict=False
+                )
+            )
         if temporary_subtopic_page is not None:
             modified_subtopic_pages[subtopic_page_id] = temporary_subtopic_page
             old_value = (
-                temporary_subtopic_page.page_contents.subtitled_html.html
+                temporary_subtopic_page.page_contents.subtitled_html.to_dict()
             )
             update_subtopic_page_property_cmd = (
                 subtopic_page_domain.SubtopicPageChange
@@ -746,7 +751,7 @@ def _apply_study_guide_change(
                 {
                     'cmd': 'update_subtopic_page_property',
                     'property_name': 'page_contents_html',
-                    'new_value': (concatenated_html),
+                    'new_value': page_contents.to_dict(),
                     'old_value': old_value,
                     'subtopic_id': (
                         # We use update_subtopic_page_property_cmd

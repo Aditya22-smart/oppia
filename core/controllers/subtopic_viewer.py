@@ -152,9 +152,15 @@ class SubtopicPageDataHandler(
                     section.to_dict() for section in study_guide_sections
                 ]
         elif study_guide_sections:
-            # Guide-only subtopics still need readable HTML for older clients.
-            contents = subtopic_page_domain.SubtopicPageContents.create_default_subtopic_page_contents()
-            contents.subtitled_html.html = ''.join(
+            subtopic_page_contents_dict = subtopic_page_domain.SubtopicPageContents.create_default_subtopic_page_contents().to_dict()
+
+        # Older clients need the sections when a legacy page is still empty.
+        # Retain the legacy page's other fields when supplying this fallback.
+        if (
+            study_guide_sections
+            and not subtopic_page_contents_dict['subtitled_html']['html']
+        ):
+            subtopic_page_contents_dict['subtitled_html']['html'] = ''.join(
                 '<h3>%s</h3>%s'
                 % (
                     html.escape(section.heading.unicode_str),
@@ -162,7 +168,6 @@ class SubtopicPageDataHandler(
                 )
                 for section in study_guide_sections
             )
-            subtopic_page_contents_dict = contents.to_dict()
 
         self.values.update(
             {
