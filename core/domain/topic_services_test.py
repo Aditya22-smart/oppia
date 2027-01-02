@@ -2488,7 +2488,27 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
                     'content_id': 'section_content_1',
                     'html': legacy_html,
                 },
-            }
+            },
+            {
+                'heading': {
+                    'content_id': 'section_heading_2',
+                    'unicode_str': 'Second & third',
+                },
+                'content': {
+                    'content_id': 'section_content_3',
+                    'html': '<p>Second lesson</p>',
+                },
+            },
+            {
+                'heading': {
+                    'content_id': 'section_heading_4',
+                    'unicode_str': 'Final heading',
+                },
+                'content': {
+                    'content_id': 'section_content_5',
+                    'html': '<p>Final lesson</p>',
+                },
+            },
         ]
         topic_services.update_topic_and_subtopic_pages(
             self.user_id_admin,
@@ -2515,6 +2535,19 @@ class TopicServicesUnitTests(test_utils.GenericTestBase):
         )
         self.assertEqual(saved_guide.version, 1)
         self.assertEqual(saved_guide.language_code, 'es')
+        self.assertEqual(saved_guide.next_content_id_index, 6)
+        saved_page = subtopic_page_services.get_subtopic_page_by_id(
+            self.TOPIC_ID, 1
+        )
+        self.assertEqual(
+            saved_page.page_contents.subtitled_html.html,
+            '<p><strong>Updated heading</strong></p>\n\n'
+            '<p>Existing lesson</p>\n\n'
+            '<p><strong>Second &amp; third</strong></p>\n\n'
+            '<p>Second lesson</p>\n\n'
+            '<p><strong>Final heading</strong></p>\n\n'
+            '<p>Final lesson</p>',
+        )
 
     def test_edit_without_guide_or_legacy_page_is_rejected(self) -> None:
         study_guide_services.delete_study_guide(

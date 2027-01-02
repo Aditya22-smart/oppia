@@ -202,6 +202,8 @@ class StudyGuideDomainUnitTests(test_utils.GenericTestBase):
         new_sections = [old_section, section_to_add]
         self.study_guide.update_sections(new_sections)
         self.assertEqual(len(self.study_guide.sections), 2)
+        self.assertEqual(self.study_guide.sections, new_sections)
+        self.assertEqual(self.study_guide.next_content_id_index, 4)
         new_section = self.study_guide.sections[-1]
         self.assertEqual(
             new_section.heading.unicode_str, 'added section heading'
@@ -230,6 +232,14 @@ class StudyGuideDomainUnitTests(test_utils.GenericTestBase):
         self.assertEqual(
             new_section.content.html, '<p>added section content</p>'
         )
+
+        # Reordering and removing sections must not reuse old content IDs.
+        self.study_guide.update_sections([new_section, old_section])
+        self.assertEqual(self.study_guide.sections, [new_section, old_section])
+        self.study_guide.update_sections([])
+        self.assertEqual(self.study_guide.sections, [])
+        self.assertEqual(self.study_guide.next_content_id_index, 4)
+        self.study_guide.update_sections([old_section, new_section])
 
         # Deleting a section in the middle.
         section_to_update = (
